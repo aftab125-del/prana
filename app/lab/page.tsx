@@ -1,0 +1,283 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CheckCircle2, FileJson, FlaskConical, Send } from "lucide-react";
+import { useTranslation } from "@/lib/i18n/useTranslation";
+import { derivePatientSecretHash } from "@/lib/zk/eddsaClaim";
+import type { CircuitId } from "@/lib/zk/types";
+import type { IssuedInboxItem } from "@/lib/abdm/inboxStore";
+
+export default function LabSimulatorPage() {
+  const { t } = useTranslation();
+
+  const [abhaAddress, setAbhaAddress] = useState("ramesh.rampur@abdm");
+  const [patientName, setPatientName] = useState("Ramesh Kumar");
+  const [issuerId, setIssuerId] = useState("hip-rampur-phc-01");
+  const [claimSchema, setClaimSchema] = useState<CircuitId>("sugar_range");
+  const [hba1cPct, setHba1cPct] = useState("5.9");
+  const [tbNegative, setTbNegative] = useState(true);
+  const [birthYear, setBirthYear] = useState("1992");
+  const [immunized, setImmunized] = useState(true);
+
+  const [busy, setBusy] = useState(false);
+  const [issuedItem, setIssuedItem] = useState<IssuedInboxItem | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const savedAbha = localStorage.getItem("prana_active_abha");
+    const savedName = localStorage.getItem("prana_active_name");
+    if (savedAbha) setAbhaAddress(savedAbha);
+    if (savedName) setPatientName(savedName);
+  }, []);
+
+  const handleIssue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setIssuedItem(null);
+
+    try {
+      let secretHash = localStorage.getItem("prana_active_secret_hash");
+      if (!secretHash || abhaAddress !== localStorage.getItem("prana_active_abha")) {
+        secretHash = await derivePatientSecretHash(
+          abhaAddress,
+          "a1b2c3d4e5f60718293a4b5c6d7e8f90"
+        );
+      }
+
+      let metricValue = 0;
+      let secondaryFlag = 0;
+
+      if (claimSchema === "sugar_range") {
+        metricValue = Math.round(parseFloat(hba1cPct || "5.9") * 10);
+      } else if (claimSchema === "disease_clearance") {
+        metricValue = tbNegative ? 0 : 1;
+      } else {
+        metricValue = parseInt(birthYear || "1992", 10);
+        secondaryFlag = immunized ? 1 : 0;
+      }
+
+      const res = await fetch("/api/lab/issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          issuerId,
+          abhaAddress,
+          patientName,
+          patientSecretHash: secretHash,
+          claimSchema,
+          metricValue,
+          secondaryFlag,
+          birthYear: parseInt(birthYear || "1992", 10),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to issue report");
+      }
+      setIssuedItem(data.item);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Issue failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-5">
+      <section className="rounded-3xl border-2 border-amber-300 bg-white p-6 shadow-xs">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#D97706] text-white">
+            <FlaskConical className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold text-[#92400E]">{t.lab.title}</h1>
+            <p className="mt-1 text-sm font-medium text-[#64748B]">
+              {t.lab.subtitle}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <form
+        onSubmit={handleIssue}
+        className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+              Patient ABHA Address
+            </label>
+            <input
+              type="text"
+              value={abhaAddress}
+              onChange={(e) => setAbhaAddress(e.target.value)}
+              className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-bold"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+              Patient Name
+            </label>
+            <input
+              type="text"
+              value={patientName}
+              onChange={(e) => setPatientName(e.target.value)}
+              className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-bold"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+              ABDM Lab (HIP)
+            </label>
+            <select
+              value={issuerId}
+              onChange={(e) => setIssuerId(e.target.value)}
+              className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-bold"
+            >
+              <option value="hip-rampur-phc-01">Rampur District Hospital Lab</option>
+              <option value="hip-city-path-02">Jan Aushadhi Diagnostics</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+              Diagnostic Report Type
+            </label>
+            <select
+              value={claimSchema}
+              onChange={(e) => setClaimSchema(e.target.value as CircuitId)}
+              className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-bold"
+            >
+              <option value="sugar_range">HbA1c Blood Sugar Panel</option>
+              <option value="disease_clearance">TB / Infectious Disease Screening</option>
+              <option value="eligibility_check">Age & Immunization Record</option>
+            </select>
+          </div>
+        </div>
+
+        {claimSchema === "sugar_range" && (
+          <div>
+            <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+              HbA1c % (Try 5.9% for pass, or 8.4% to test ZK rejection)
+            </label>
+            <input
+              type="number"
+              step="0.1"
+              min="3.0"
+              max="16.0"
+              value={hba1cPct}
+              onChange={(e) => setHba1cPct(e.target.value)}
+              className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-3.5 py-2.5 text-base font-bold"
+            />
+          </div>
+        )}
+
+        {claimSchema === "disease_clearance" && (
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => setTbNegative(true)}
+              className={`flex-1 rounded-2xl border-2 py-3 text-sm font-bold ${
+                tbNegative
+                  ? "border-[#14532D] bg-[#ECFDF5] text-[#14532D]"
+                  : "border-slate-200 bg-white text-[#64748B]"
+              }`}
+            >
+              Negative (Clear)
+            </button>
+            <button
+              type="button"
+              onClick={() => setTbNegative(false)}
+              className={`flex-1 rounded-2xl border-2 py-3 text-sm font-bold ${
+                !tbNegative
+                  ? "border-[#B91C1C] bg-red-50 text-[#B91C1C]"
+                  : "border-slate-200 bg-white text-[#64748B]"
+              }`}
+            >
+              Positive
+            </button>
+          </div>
+        )}
+
+        {claimSchema === "eligibility_check" && (
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+                Birth Year
+              </label>
+              <input
+                type="number"
+                value={birthYear}
+                onChange={(e) => setBirthYear(e.target.value)}
+                className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+                Immunization
+              </label>
+              <button
+                type="button"
+                onClick={() => setImmunized(!immunized)}
+                className={`mt-1 w-full rounded-2xl border-2 py-2.5 text-sm font-bold ${
+                  immunized
+                    ? "border-[#14532D] bg-[#ECFDF5] text-[#14532D]"
+                    : "border-slate-200 bg-slate-50 text-[#64748B]"
+                }`}
+              >
+                {immunized ? "Complete" : "Pending"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-2xl bg-red-50 p-3 text-sm font-bold text-[#B91C1C]">
+            {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D97706] px-5 py-3 text-base font-extrabold text-white shadow-xs hover:bg-amber-700 disabled:opacity-60"
+        >
+          <Send className="h-5 w-5" />
+          <span>{busy ? t.common.loading : t.lab.issueBtn}</span>
+        </button>
+      </form>
+
+      {issuedItem && (
+        <section className="rounded-3xl border-2 border-[#14532D] bg-[#ECFDF5] p-5">
+          <div className="flex items-center gap-2 text-base font-extrabold text-[#14532D]">
+            <CheckCircle2 className="h-5 w-5" />
+            <span>{t.lab.issuedSuccess}</span>
+          </div>
+          <p className="mt-1 text-xs font-semibold text-[#1E293B]">
+            Go to Patient Locker and tap &quot;Fetch Lab Reports&quot; to pull this encrypted record.
+          </p>
+          <details className="mt-3 rounded-2xl bg-white p-3">
+            <summary className="flex cursor-pointer items-center gap-2 text-xs font-extrabold text-[#14532D]">
+              <FileJson className="h-4 w-4" />
+              <span>View Signed NRCeS FHIR R4 Bundle & BabyJubJub Signature</span>
+            </summary>
+            <pre className="mt-2 max-h-64 overflow-auto rounded-xl bg-slate-900 p-3 text-[11px] text-emerald-300">
+              {JSON.stringify(
+                {
+                  fhirBundle: issuedItem.fhirBundle,
+                  attestation: issuedItem.attestation,
+                },
+                null,
+                2
+              )}
+            </pre>
+          </details>
+        </section>
+      )}
+    </div>
+  );
+}

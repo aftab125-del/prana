@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { FlaskConical, ShieldCheck, Stethoscope, Wifi, WifiOff } from "lucide-react";
+import { useEffect, useState } from "react";
+import { PranaLogo } from "./PranaLogo";
+import { LanguageToggle } from "./LanguageToggle";
+import { useTranslation } from "@/lib/i18n/useTranslation";
+
+export function RoleNav() {
+  const pathname = usePathname();
+  const { t } = useTranslation();
+  const [online, setOnline] = useState(true);
+
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+
+  const links = [
+    { href: "/patient", label: t.nav.patient, icon: ShieldCheck, active: pathname.startsWith("/patient") },
+    { href: "/clinic", label: t.nav.clinic, icon: Stethoscope, active: pathname.startsWith("/clinic") },
+    { href: "/lab", label: t.nav.lab, icon: FlaskConical, active: pathname.startsWith("/lab") },
+  ];
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#FAF8F5]/95 backdrop-blur">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <Link href="/" className="flex items-center gap-2.5">
+          <PranaLogo size={36} />
+          <div>
+            <div className="text-lg font-extrabold leading-tight text-[#14532D]">
+              {t.appName}
+            </div>
+            <div className="text-xs font-medium text-[#64748B]">{t.appTagline}</div>
+          </div>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+              online
+                ? "bg-emerald-100 text-[#14532D]"
+                : "bg-amber-100 text-amber-900"
+            }`}
+          >
+            {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+            {online ? t.common.online : t.common.offline}
+          </span>
+          <LanguageToggle />
+        </div>
+      </div>
+
+      <nav className="mx-auto flex max-w-4xl gap-1.5 overflow-x-auto px-4 pb-2.5">
+        {links.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
+                item.active
+                  ? "bg-[#14532D] text-white shadow-xs"
+                  : "bg-white text-[#1E293B] border border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}
