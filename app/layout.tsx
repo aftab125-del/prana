@@ -46,7 +46,7 @@ export default function RootLayout({
           <VaultSessionProvider>
             <AppShellWrapper>
               <RoleNav />
-              <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 lg:px-8">
+              <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-16">
                 {children}
               </main>
             </AppShellWrapper>

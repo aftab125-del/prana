@@ -63,25 +63,27 @@ export function RoleNav() {
     <>
       <header className="sticky top-0 z-30 border-b border-[#90CAF9]/60 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <PranaLogo size={38} />
-            <div>
-              <div className="text-lg font-extrabold leading-tight text-[#0D47A1]">
+            <div className="min-w-0">
+              <div className="truncate text-lg font-extrabold leading-tight text-[#0D47A1]">
                 {t.appName}
               </div>
-              <div className="text-xs font-medium text-[#475569]">{t.appTagline}</div>
+              <div className="hidden truncate text-xs font-medium text-[#475569] sm:block">
+                {t.appTagline}
+              </div>
             </div>
           </Link>
 
           {/* Desktop Inline Navigation */}
-          <nav className="hidden items-center gap-1.5 md:flex">
+          <nav className="hidden items-center gap-1.5 lg:flex">
             {links.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
+                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
                     item.active
                       ? "bg-[#0D47A1] text-white shadow-xs"
                       : "border border-[#90CAF9]/70 bg-[#E3F2FD]/45 text-[#0D47A1] hover:bg-[#E3F2FD]"
@@ -94,7 +96,7 @@ export function RoleNav() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
                 online
@@ -116,8 +118,8 @@ export function RoleNav() {
         </div>
       </header>
 
-      {/* Mobile Floating App Dock (React Bits Dock) */}
-      <div className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 md:hidden">
+      {/* Mobile & Tablet Floating App Dock (React Bits Dock) */}
+      <div className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 lg:hidden">
         <Dock
           items={dockItems}
           theme="light"
