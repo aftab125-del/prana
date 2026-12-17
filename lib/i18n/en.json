@@ -1,0 +1,111 @@
+{
+  "appName": "Prana",
+  "appTagline": "Share the proof, not your past.",
+  "nav": {
+    "patient": "Patient Locker",
+    "clinic": "Clinic Verifier",
+    "lab": "ABDM Lab",
+    "home": "Home"
+  },
+  "common": {
+    "listen": "Listen",
+    "stopAudio": "Stop",
+    "lock": "Lock",
+    "back": "Back",
+    "loading": "Please wait...",
+    "offlineReady": "Offline Ready",
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "home": {
+    "heroTitle": "Your Private Health Lock",
+    "heroSubtitle": "Prove you are healthy to any clinic or employer without showing your full medical history.",
+    "patientBtn": "Open My Health Lock",
+    "patientDesc": "View your lab cards and create safe QR passes",
+    "clinicBtn": "Clinic / Doctor Verify",
+    "clinicDesc": "Scan a patient QR card to verify instantly",
+    "labBtn": "ABDM Lab Simulator",
+    "labDesc": "Issue signed digital health reports",
+    "voiceSummary": "Welcome to Prana. Your health reports stay locked on your phone. Choose Patient Locker to open your health lock, or Clinic Verify to check a QR card."
+  },
+  "unlock": {
+    "title": "Open Your Health Lock",
+    "subtitle": "Enter your 4-digit PIN",
+    "createTitle": "Create Your Health Lock",
+    "createSubtitle": "Choose a 4-digit PIN like UPI to lock your reports on this phone",
+    "namePlaceholder": "Your Name (e.g. Ramesh)",
+    "abhaPlaceholder": "ABHA ID (e.g. ramesh.rampur@abdm)",
+    "quickDemo": "1-Tap Demo Account (Ramesh)",
+    "biometricBtn": "Use Fingerprint / Face",
+    "wrongPin": "Wrong PIN. Please try again.",
+    "voicePrompt": "Enter your 4-digit PIN to open your health lock, or tap Quick Demo Account to try Prana immediately."
+  },
+  "vault": {
+    "greeting": "Namaste",
+    "privacyNote": "These reports are locked inside your phone only. No doctor can see them without your seal.",
+    "fetchLab": "Fetch Lab Reports",
+    "createProof": "Create Safe Proof",
+    "loadStarter": "Load 3 Sample Reports",
+    "noRecords": "No reports in your lock yet. Tap Load Sample Reports or visit the Lab tab.",
+    "privateBadge": "Only visible to you",
+    "sugarTitle": "Blood Sugar Check (HbA1c)",
+    "tbTitle": "Infection / TB Screening",
+    "eligTitle": "Age & Vaccine Card",
+    "voiceSummary": "Your health reports are safely locked on your phone. Tap Create Safe Proof to make a private QR card for a clinic."
+  },
+  "prove": {
+    "title": "What do you want to prove?",
+    "subtitle": "Only the green fact below will be shown. Everything else stays hidden.",
+    "generating": "Creating your privacy seal...",
+    "errorPrefix": "Cannot create this seal:",
+    "options": {
+      "disease_clearance": {
+        "title": "I am Infection-Free",
+        "desc": "Proves TB / Infectious test is Negative",
+        "hidden": "Hides test date, blood sugar, and all other history"
+      },
+      "sugar_range": {
+        "title": "My Sugar is Controlled",
+        "desc": "Proves HbA1c is 6.5% or lower",
+        "hidden": "Hides exact sugar number and other lab reports"
+      },
+      "eligibility_check": {
+        "title": "I am 18+ and Vaccinated",
+        "desc": "Proves adult age and complete vaccination",
+        "hidden": "Hides exact birth date and ABHA details"
+      }
+    },
+    "voiceSummary": "Choose what you want to prove to the clinic. Only that single fact is shared. Your other reports remain completely hidden."
+  },
+  "share": {
+    "title": "Prana Safe Pass",
+    "shownLabel": "SHOWN TO CLINIC",
+    "hiddenLabel": "HIDDEN & PROTECTED",
+    "readAloud": "Read Pass Aloud",
+    "copyCode": "Copy Proof Code",
+    "copied": "Copied",
+    "saveCard": "Save QR Image",
+    "offlineNote": "Works without internet at any clinic",
+    "issuedBy": "Signed by"
+  },
+  "clinic": {
+    "title": "Clinic & Employer Verifier",
+    "subtitle": "Scan a patient's Prana QR card. Works offline with zero database lookup.",
+    "scanTab": "Scan Camera QR",
+    "pasteTab": "Paste Proof Code",
+    "pastePlaceholder": "Paste PRANA1:... code or proof JSON here",
+    "verifyBtn": "Verify Safe Pass",
+    "loadLatest": "Load Last Created Proof",
+    "tamperTest": "Test Tampered Proof",
+    "verifiedTitle": "PROOF VERIFIED",
+    "rejectedTitle": "INVALID OR TAMPERED PROOF",
+    "receivedTitle": "What the Clinic Actually Received",
+    "receivedSubtitle": "Zero raw numbers, zero medical history, zero patient identity leaked."
+  },
+  "lab": {
+    "title": "ABDM Lab Issuer (HIP)",
+    "subtitle": "Simulates an ABDM pathology lab issuing NRCeS FHIR R4 DiagnosticReportLab records signed with BabyJubJub EdDSA.",
+    "issueBtn": "Sign & Send to Patient Locker",
+    "issuedSuccess": "Signed FHIR bundle sent to patient inbox."
+  }
+}
