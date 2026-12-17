@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+circuits/build/
+circuits/ptau/
+bin/
+.env*.local
