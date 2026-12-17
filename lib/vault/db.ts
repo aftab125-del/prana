@@ -52,10 +52,23 @@ export interface StoredProofRow {
   createdAt: number;
 }
 
+export interface ClinicAuditRow {
+  id: string;
+  verifiedAt: number;
+  valid: boolean;
+  circuitId: CircuitId;
+  labName: string;
+  labNameHi: string;
+  claimSummaryEn: string;
+  claimSummaryHi: string;
+  verifierNonce: string;
+}
+
 export class PranaVaultDB extends Dexie {
   profile!: Table<VaultProfileRow, string>;
   records!: Table<EncryptedHealthRecordRow, string>;
   proofs!: Table<StoredProofRow, string>;
+  clinicAudits!: Table<ClinicAuditRow, string>;
 
   constructor() {
     super("PranaHealthLockerDB");
@@ -63,6 +76,12 @@ export class PranaVaultDB extends Dexie {
       profile: "id, abhaAddress",
       records: "id, abhaAddress, claimSchema, issuerId, issuedAt",
       proofs: "id, recordId, circuitId, createdAt",
+    });
+    this.version(2).stores({
+      profile: "id, abhaAddress",
+      records: "id, abhaAddress, claimSchema, issuerId, issuedAt",
+      proofs: "id, recordId, circuitId, createdAt",
+      clinicAudits: "id, verifiedAt, circuitId, valid",
     });
   }
 }

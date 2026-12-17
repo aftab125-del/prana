@@ -1,7 +1,13 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { db, type DecryptedHealthRecord, type VaultProfileRow } from "./db";
+import {
+  db,
+  type DecryptedHealthRecord,
+  type EncryptedHealthRecordRow,
+  type StoredProofRow,
+  type VaultProfileRow,
+} from "./db";
 import {
   decodeSaltB64,
   decryptWithPinKey,
@@ -14,6 +20,14 @@ import {
 import { derivePatientSecretHash } from "@/lib/zk/eddsaClaim";
 import type { IssuedInboxItem } from "@/lib/abdm/inboxStore";
 
+export interface EncryptedPranaBackup {
+  v: 1;
+  exportedAt: number;
+  profile: VaultProfileRow;
+  records: EncryptedHealthRecordRow[];
+  proofs: StoredProofRow[];
+}
+
 interface VaultSessionContextValue {
   hasProfile: boolean;
   isLoading: boolean;
@@ -22,6 +36,7 @@ interface VaultSessionContextValue {
   patientSecretHex: string | null;
   patientSecretHash: string | null;
   records: DecryptedHealthRecord[];
+  proofs: StoredProofRow[];
   createVault: (params: {
     displayName: string;
     abhaAddress: string;
@@ -33,10 +48,14 @@ interface VaultSessionContextValue {
   enrollBiometric: () => Promise<boolean>;
   lockVault: () => void;
   refreshRecords: () => Promise<void>;
+  refreshProofs: () => Promise<void>;
   fetchFromLabInbox: () => Promise<number>;
   seedStarterReports: () => Promise<number>;
+  exportEncryptedBackup: () => Promise<string>;
+  importEncryptedBackup: (rawJson: string) => Promise<void>;
 }
 
+const AUTO_LOCK_MS = 5 * 60 * 1000;
 const VaultSessionContext = createContext<VaultSessionContextValue | null>(null);
 
 export function VaultSessionProvider({ children }: { children: React.ReactNode }) {
@@ -46,6 +65,7 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
   const [patientSecretHex, setPatientSecretHex] = useState<string | null>(null);
   const [patientSecretHash, setPatientSecretHash] = useState<string | null>(null);
   const [records, setRecords] = useState<DecryptedHealthRecord[]>([]);
+  const [proofs, setProofs] = useState<StoredProofRow[]>([]);
 
   const loadProfile = useCallback(async () => {
     setIsLoading(true);
@@ -60,6 +80,11 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
+
+  const refreshProofs = useCallback(async () => {
+    const list = await db.proofs.orderBy("createdAt").reverse().toArray();
+    setProofs(list);
+  }, []);
 
   const decryptAllRecords = useCallback(async (key: CryptoKey) => {
     const encryptedRows = await db.records.orderBy("issuedAt").reverse().toArray();
@@ -124,20 +149,20 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
         {
           issuerId: "hip-rampur-phc-01",
           claimSchema: "sugar_range",
-          metricValue: 59, // 5.9% HbA1c
+          metricValue: 59,
           secondaryFlag: 0,
         },
         {
           issuerId: "hip-rampur-phc-01",
           claimSchema: "disease_clearance",
-          metricValue: 0, // Negative / Clear
+          metricValue: 0,
           secondaryFlag: 0,
         },
         {
           issuerId: "hip-city-path-02",
           claimSchema: "eligibility_check",
-          metricValue: 1992, // Birth year -> 18+
-          secondaryFlag: 1, // Immunized
+          metricValue: 1992,
+          secondaryFlag: 1,
           birthYear: 1992,
         },
       ];
@@ -206,6 +231,7 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
       setWrappingKey(key);
       setPatientSecretHex(masterSecret);
       setPatientSecretHash(secretHash);
+      setProofs([]);
       localStorage.setItem("prana_active_abha", abhaAddress);
       localStorage.setItem("prana_active_name", displayName);
       localStorage.setItem("prana_active_secret_hash", secretHash);
@@ -245,9 +271,10 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
       localStorage.setItem("prana_active_secret_hash", secretHash);
 
       await decryptAllRecords(key);
+      await refreshProofs();
       return true;
     },
-    [decryptAllRecords]
+    [decryptAllRecords, refreshProofs]
   );
 
   const enrollBiometric = useCallback(async (): Promise<boolean> => {
@@ -299,7 +326,31 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
     setPatientSecretHex(null);
     setPatientSecretHash(null);
     setRecords([]);
+    setProofs([]);
   }, []);
+
+  // Auto-lock after 5 minutes of inactivity when vault is unlocked
+  useEffect(() => {
+    if (!wrappingKey) return;
+    let timer = window.setTimeout(() => {
+      lockVault();
+    }, AUTO_LOCK_MS);
+
+    const resetTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        lockVault();
+      }, AUTO_LOCK_MS);
+    };
+
+    window.addEventListener("pointerdown", resetTimer);
+    window.addEventListener("keydown", resetTimer);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", resetTimer);
+      window.removeEventListener("keydown", resetTimer);
+    };
+  }, [lockVault, wrappingKey]);
 
   const refreshRecords = useCallback(async () => {
     if (!wrappingKey) return;
@@ -327,6 +378,51 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
     );
   }, [patientSecretHash, profile, seedReportsWithContext, wrappingKey]);
 
+  const exportEncryptedBackup = useCallback(async (): Promise<string> => {
+    const prof = await db.profile.get("primary");
+    if (!prof) {
+      throw new Error("No local vault profile found to export");
+    }
+    const encryptedRecords = await db.records.toArray();
+    const savedProofs = await db.proofs.toArray();
+    const backup: EncryptedPranaBackup = {
+      v: 1,
+      exportedAt: Date.now(),
+      profile: prof,
+      records: encryptedRecords,
+      proofs: savedProofs,
+    };
+    return JSON.stringify(backup, null, 2);
+  }, []);
+
+  const importEncryptedBackup = useCallback(
+    async (rawJson: string): Promise<void> => {
+      const parsed = JSON.parse(rawJson) as EncryptedPranaBackup;
+      if (
+        parsed.v !== 1 ||
+        !parsed.profile?.id ||
+        !Array.isArray(parsed.records)
+      ) {
+        throw new Error("Invalid .prana encrypted backup file");
+      }
+      await db.transaction("rw", db.profile, db.records, db.proofs, async () => {
+        await db.profile.clear();
+        await db.records.clear();
+        await db.proofs.clear();
+        await db.profile.put({ ...parsed.profile, id: "primary" });
+        if (parsed.records.length > 0) {
+          await db.records.bulkPut(parsed.records);
+        }
+        if (Array.isArray(parsed.proofs) && parsed.proofs.length > 0) {
+          await db.proofs.bulkPut(parsed.proofs);
+        }
+      });
+      lockVault();
+      await loadProfile();
+    },
+    [loadProfile, lockVault]
+  );
+
   return (
     <VaultSessionContext.Provider
       value={{
@@ -337,14 +433,18 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
         patientSecretHex,
         patientSecretHash,
         records,
+        proofs,
         createVault,
         unlockWithPin,
         unlockWithBiometric,
         enrollBiometric,
         lockVault,
         refreshRecords,
+        refreshProofs,
         fetchFromLabInbox,
         seedStarterReports,
+        exportEncryptedBackup,
+        importEncryptedBackup,
       }}
     >
       {children}
