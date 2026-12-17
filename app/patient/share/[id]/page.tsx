@@ -13,6 +13,8 @@ import {
 import { db, type StoredProofRow } from "@/lib/vault/db";
 import { ProofQRCard } from "@/components/ProofQRCard";
 import { useTranslation } from "@/lib/i18n/useTranslation";
+import TiltedCard from "@/components/reactbits/TiltedCard";
+import Stepper, { Step } from "@/components/reactbits/Stepper";
 
 export default function ShareProofPage() {
   const params = useParams<{ id: string }>();
@@ -39,6 +41,19 @@ export default function ShareProofPage() {
         <span>{t.common.back}</span>
       </Link>
 
+      <Stepper
+        step={3}
+        theme="light"
+        accentColor="#2196F3"
+        frame={false}
+        showFooter={false}
+        disableStepIndicators={true}
+      >
+        <Step title={lang === "hi" ? "ताला खुला" : "Vault Unlocked"} />
+        <Step title={lang === "hi" ? "सबूत चुना" : "Proof Created"} />
+        <Step title={lang === "hi" ? "QR पर्ची तैयार" : "Safe QR Ready"} />
+      </Stepper>
+
       {loading ? (
         <div className="rounded-3xl bg-white p-8 text-center font-bold text-[#475569]">
           {t.common.loading}
@@ -46,7 +61,18 @@ export default function ShareProofPage() {
       ) : proofRow ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-6">
-            <ProofQRCard proofRow={proofRow} />
+            <TiltedCard
+              rotateAmplitude={6}
+              scaleOnHover={1.015}
+              glare={0.2}
+              glareColor="#90CAF9"
+              shadow={0.35}
+              radius={24}
+              containerHeight="auto"
+              containerWidth="100%"
+            >
+              <ProofQRCard proofRow={proofRow} />
+            </TiltedCard>
           </div>
 
           <aside className="space-y-4 lg:col-span-6">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -18,6 +17,9 @@ import { useVaultSession } from "@/lib/vault/session";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { HealthRecordCard } from "@/components/HealthRecordCard";
 import { VoiceSpeakerButton } from "@/components/VoiceSpeakerButton";
+import StarBorder from "@/components/reactbits/StarBorder";
+import CountUp from "@/components/reactbits/CountUp";
+import AnimatedList, { type AnimatedListItem } from "@/components/reactbits/AnimatedList";
 
 export default function PatientVaultPage() {
   const router = useRouter();
@@ -115,6 +117,17 @@ export default function PatientVaultPage() {
     );
   };
 
+  const proofListItems: AnimatedListItem[] = proofs.slice(0, 8).map((p) => ({
+    id: p.id,
+    icon: <QrCode className="h-4 w-4 text-[#0D47A1]" />,
+    title: lang === "hi" ? p.claimLabelHi : p.claimLabelEn,
+    description: lang === "hi" ? p.issuerNameHi : p.issuerName,
+    meta: new Date(p.createdAt).toLocaleTimeString(
+      lang === "hi" ? "hi-IN" : "en-IN",
+      { hour: "2-digit", minute: "2-digit" }
+    ),
+  }));
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
       {/* Left Sidebar: Profile, Actions, Backup & Voice */}
@@ -147,13 +160,22 @@ export default function PatientVaultPage() {
           </div>
 
           <div className="mt-4 space-y-2.5">
-            <Link
-              href="/patient/prove"
-              className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#0D47A1] px-5 py-3 text-base font-extrabold text-white shadow-sm transition hover:bg-[#1565C0]"
+            <StarBorder
+              as="button"
+              type="button"
+              onClick={() => router.push("/patient/prove")}
+              theme="light"
+              color="#90CAF9"
+              trailColor="#2196F3"
+              backgroundColor="#0D47A1"
+              textColor="#FFFFFF"
+              radius={16}
+              thickness={2}
+              className="flex min-h-[58px] w-full items-center justify-center gap-2.5 px-5 text-base font-extrabold shadow-sm"
             >
-              <QrCode className="h-5 w-5" />
+              <QrCode className="h-5 w-5 text-[#90CAF9]" />
               <span>{t.vault.createProof}</span>
-            </Link>
+            </StarBorder>
 
             <button
               type="button"
@@ -214,11 +236,10 @@ export default function PatientVaultPage() {
         )}
 
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-extrabold text-[#0D47A1]">
-              {lang === "hi"
-                ? `मेरी सुरक्षित रिपोर्ट (${records.length})`
-                : `Encrypted Lab Records (${records.length})`}
+              {lang === "hi" ? "मेरी सुरक्षित रिपोर्ट" : "Encrypted Lab Records"} (
+              <CountUp to={records.length} duration={0.6} trigger="load" />)
             </h2>
           </div>
 
@@ -246,45 +267,44 @@ export default function PatientVaultPage() {
           )}
         </section>
 
-        {/* Saved Proof Passes History */}
+        {/* Saved Proof Passes History (React Bits AnimatedList) */}
         <section className="rounded-3xl border border-[#90CAF9]/70 bg-white p-5 shadow-xs">
-          <div className="flex items-center gap-2 text-base font-extrabold text-[#0D47A1]">
-            <History className="h-5 w-5 text-[#2196F3]" />
-            <span>
-              {lang === "hi"
-                ? `बनाई गई सुरक्षित पर्चियाँ (${proofs.length})`
-                : `Saved Safe Passes (${proofs.length})`}
-            </span>
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-base font-extrabold text-[#0D47A1]">
+              <History className="h-5 w-5 text-[#2196F3]" />
+              <span>
+                {lang === "hi" ? "बनाई गई सुरक्षित पर्चियाँ" : "Saved Safe Passes"} (
+                <CountUp to={proofs.length} duration={0.6} trigger="load" />)
+              </span>
+            </div>
+            {proofs.length > 0 && (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2196F3]">
+                <span>{lang === "hi" ? "खोलने के लिए चुनें" : "Tap to open"}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            )}
           </div>
 
           {proofs.length === 0 ? (
-            <p className="mt-2 text-sm text-[#475569]">
+            <p className="text-sm text-[#475569]">
               {lang === "hi"
                 ? "अभी कोई QR पर्ची नहीं बनी है। 'सुरक्षित सबूत बनाएँ' दबाएँ।"
                 : "No QR passes generated yet. Click Create Safe Proof to make one."}
             </p>
           ) : (
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {proofs.slice(0, 6).map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/patient/share/${p.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-3.5 transition hover:bg-[#E3F2FD]"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-extrabold text-[#0D47A1]">
-                      {lang === "hi" ? p.claimLabelHi : p.claimLabelEn}
-                    </div>
-                    <div className="text-xs text-[#475569]">
-                      {new Date(p.createdAt).toLocaleString(
-                        lang === "hi" ? "hi-IN" : "en-IN"
-                      )}
-                    </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[#2196F3]" />
-                </Link>
-              ))}
-            </div>
+            <AnimatedList
+              items={proofListItems}
+              theme="light"
+              accentColor="#2196F3"
+              frame={false}
+              showGradients={false}
+              maxHeight={280}
+              onItemSelect={(item) => {
+                if (typeof item !== "string" && item.id) {
+                  router.push(`/patient/share/${item.id}`);
+                }
+              }}
+            />
           )}
         </section>
       </div>

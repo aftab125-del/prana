@@ -6,6 +6,7 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 import { derivePatientSecretHash } from "@/lib/zk/eddsaClaim";
 import type { CircuitId } from "@/lib/zk/types";
 import type { IssuedInboxItem } from "@/lib/abdm/inboxStore";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
 export default function LabSimulatorPage() {
   const { t, lang } = useTranslation();
@@ -254,7 +255,12 @@ export default function LabSimulatorPage() {
         </form>
 
         {/* Right: Live Signed FHIR Bundle & EdDSA Signature */}
-        <section className="rounded-3xl border border-[#90CAF9] bg-white p-6 shadow-xs lg:col-span-6">
+        <SpotlightCard
+          theme="light"
+          spotlightColor="#2196F3"
+          intensity={0.14}
+          className="border border-[#90CAF9] !p-6 lg:col-span-6"
+        >
           {issuedItem ? (
             <div>
               <div className="flex items-center gap-2 text-base font-extrabold text-[#0D47A1]">
@@ -291,7 +297,7 @@ export default function LabSimulatorPage() {
               </p>
             </div>
           )}
-        </section>
+        </SpotlightCard>
       </div>
     </div>
   );

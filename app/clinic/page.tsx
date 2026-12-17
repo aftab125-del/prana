@@ -25,6 +25,9 @@ import type {
   VerificationResult,
 } from "@/lib/zk/types";
 import { db, type ClinicAuditRow } from "@/lib/vault/db";
+import DecryptedText from "@/components/reactbits/DecryptedText";
+import CountUp from "@/components/reactbits/CountUp";
+import AnimatedList, { type AnimatedListItem } from "@/components/reactbits/AnimatedList";
 
 export default function ClinicVerifierPage() {
   const { t, lang } = useTranslation();
@@ -128,6 +131,18 @@ export default function ClinicVerifierPage() {
     setRawInput(jsonStr);
     await runVerification(jsonStr);
   };
+
+  const auditListItems: AnimatedListItem[] = auditLogs.map((log) => ({
+    id: log.id,
+    icon: log.valid ? (
+      <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+    ) : (
+      <XCircle className="h-4 w-4 text-[#B91C1C]" />
+    ),
+    title: lang === "hi" ? log.claimSummaryHi : log.claimSummaryEn,
+    description: lang === "hi" ? log.labNameHi : log.labName,
+    meta: log.valid ? "VERIFIED" : "REJECTED",
+  }));
 
   return (
     <div className="space-y-6">
@@ -280,7 +295,13 @@ export default function ClinicVerifierPage() {
                       result.valid ? "text-emerald-900" : "text-[#B91C1C]"
                     }`}
                   >
-                    {result.valid ? t.clinic.verifiedTitle : t.clinic.rejectedTitle}
+                    <DecryptedText
+                      text={result.valid ? t.clinic.verifiedTitle : t.clinic.rejectedTitle}
+                      animateOn="view"
+                      sequential={true}
+                      speed={35}
+                      scrambleColor={result.valid ? "#047857" : "#B91C1C"}
+                    />
                   </h2>
                   {result.trustedLab && (
                     <p className="text-sm font-semibold text-[#0F172A]">
@@ -300,11 +321,17 @@ export default function ClinicVerifierPage() {
                       {lang === "hi" ? result.claimSummaryHi : result.claimSummaryEn}
                     </div>
                   </div>
-                  <div className="flex items-start gap-2 rounded-2xl bg-white/85 p-3 text-xs font-semibold text-[#475569]">
-                    <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" />
-                    <span>
-                      {lang === "hi" ? result.hiddenSummaryHi : result.hiddenSummaryEn}
-                    </span>
+                  <div className="flex items-center justify-between rounded-2xl bg-white/85 p-3 text-xs font-semibold text-[#475569]">
+                    <div className="flex items-start gap-2">
+                      <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" />
+                      <span>
+                        {lang === "hi" ? result.hiddenSummaryHi : result.hiddenSummaryEn}
+                      </span>
+                    </div>
+                    <div className="shrink-0 rounded-xl bg-[#E3F2FD] px-2.5 py-1 font-extrabold text-[#0D47A1]">
+                      <CountUp to={0} suffix=" B" trigger="load" />{" "}
+                      {lang === "hi" ? "लीक" : "leaked"}
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -358,47 +385,34 @@ export default function ClinicVerifierPage() {
             </section>
           )}
 
-          {/* Zero-Leakage Clinic Audit Log */}
+          {/* Zero-Leakage Clinic Audit Log (React Bits AnimatedList) */}
           <section className="rounded-3xl border border-[#90CAF9]/70 bg-white p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-sm font-extrabold text-[#0D47A1]">
-              <History className="h-4 w-4 text-[#2196F3]" />
-              <span>
-                {lang === "hi"
-                  ? "हाल की जांच लॉग (बिना मरीज़ नाम के)"
-                  : "Recent Clinic Audit Log (Zero Patient Identity)"}
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[#0D47A1]">
+                <History className="h-4 w-4 text-[#2196F3]" />
+                <span>
+                  {lang === "hi"
+                    ? "हाल की जांच लॉग (बिना मरीज़ नाम के)"
+                    : "Recent Clinic Audit Log (Zero Patient Identity)"}
+                </span>
+              </div>
+              <span className="rounded-full bg-[#E3F2FD] px-2.5 py-0.5 text-xs font-extrabold text-[#0D47A1]">
+                <CountUp to={auditLogs.length} duration={0.5} trigger="load" />
               </span>
             </div>
             {auditLogs.length === 0 ? (
-              <p className="mt-2 text-xs text-[#475569]">
+              <p className="text-xs text-[#475569]">
                 {lang === "hi" ? "अभी कोई जांच दर्ज नहीं है।" : "No scans verified yet."}
               </p>
             ) : (
-              <div className="mt-3 space-y-2">
-                {auditLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-[#90CAF9]/50 bg-[#E3F2FD]/40 px-3.5 py-2.5 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <div className="truncate font-extrabold text-[#0F172A]">
-                        {lang === "hi" ? log.claimSummaryHi : log.claimSummaryEn}
-                      </div>
-                      <div className="text-[#475569]">
-                        {lang === "hi" ? log.labNameHi : log.labName}
-                      </div>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 font-extrabold ${
-                        log.valid
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-red-100 text-[#B91C1C]"
-                      }`}
-                    >
-                      {log.valid ? "VERIFIED" : "REJECTED"}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <AnimatedList
+                items={auditListItems}
+                theme="light"
+                accentColor="#2196F3"
+                frame={false}
+                showGradients={false}
+                maxHeight={260}
+              />
             )}
           </section>
         </div>

@@ -18,19 +18,18 @@ Most villagers in India already understand three digital patterns:
 - **Patient Tagline:** *"सबूत दिखाएँ, पूरी बीमारी नहीं"* / *"Share the Proof, Not Your Past"*
 - **Clinic Portal Subtitle:** *ABDM Zero-Knowledge Verifier (HIU)*
 
-### Color Palette (High-Contrast, Sunlight-Readable)
+### Color Palette (Color Hunt Clinical Blue — High-Contrast, Sunlight-Readable)
 Designed for low-brightness budget Android screens in outdoor village sunlight (WCAG AAA contrast ratios):
 
 | Role | Hex | Usage |
 | :--- | :--- | :--- |
-| **Deep Leaf Green** | `#14532D` | Primary actions, "Verified Safe" header, trust badges |
-| **Fresh Mint Surface** | `#ECFDF5` | Verified proof card background, positive clearance tint |
-| **Warm Ivory Canvas** | `#FAF8F5` | Main app background (reduces glare vs harsh `#FFFFFF`) |
-| **Saffron Accent** | `#D97706` | Voice speaker button, primary CTA highlights, attention cues |
-| **Trust Slate Ink** | `#1E293B` | Primary body text (high readability) |
-| **Muted Stone** | `#64748B` | Secondary labels only (never below `14px`) |
-| **Alert Crimson** | `#B91C1C` | Invalid/tampered proof, expired QR, out-of-range alert |
-| **Privacy Indigo** | `#312E81` | Clinic portal & cryptographic verification badge (expert view) |
+| **Deep Trust Navy** | `#0D47A1` | Primary headers, primary CTAs, locked vault header, AAA contrast text |
+| **Clinical Blue** | `#2196F3` | Interactive actions, voice speaker highlight, React Bits focus/glow accents |
+| **Soft Azure** | `#90CAF9` | Card borders, secondary badges, gentle spotlight highlights |
+| **Ice Sky Surface** | `#E3F2FD` | Light card surfaces, active status pills, subtle trust banners |
+| **Soft Sky Canvas** | `#F2F8FE` | Main app & web background |
+| **Verified Emerald** | `#15803D` | Semantic "Verified Safe" stamp on Clinic Portal |
+| **Alert Crimson** | `#B91C1C` | Invalid/tampered proof, hidden/protected privacy strip |
 
 ### Typography & Touch Targets
 - **Fonts:** `Noto Sans` + `Noto Sans Devanagari` (Google Fonts / self-hosted for offline PWA).

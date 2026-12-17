@@ -18,6 +18,9 @@ import { generateProofInWorker } from "@/lib/zk/proverClient";
 import { encodeProofToQrString } from "@/lib/zk/qrCodec";
 import { db } from "@/lib/vault/db";
 import type { CircuitId, CompactPranaProofPayload } from "@/lib/zk/types";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import Stepper, { Step } from "@/components/reactbits/Stepper";
+import DecryptedText from "@/components/reactbits/DecryptedText";
 
 export default function PatientProvePage() {
   const router = useRouter();
@@ -189,7 +192,7 @@ export default function PatientProvePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/patient/vault"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#90CAF9] bg-white px-4 py-2 text-sm font-bold text-[#0D47A1] hover:bg-[#E3F2FD]"
@@ -198,6 +201,20 @@ export default function PatientProvePage() {
           <span>{t.common.back}</span>
         </Link>
       </div>
+
+      {/* Guided 3-Step Visual Stepper */}
+      <Stepper
+        step={busyCircuit ? 3 : 2}
+        theme="light"
+        accentColor="#2196F3"
+        frame={false}
+        showFooter={false}
+        disableStepIndicators={true}
+      >
+        <Step title={lang === "hi" ? "ताला खुला" : "Vault Unlocked"} />
+        <Step title={lang === "hi" ? "सबूत चुनें" : "Select Proof"} />
+        <Step title={lang === "hi" ? "QR पर्ची" : "Share QR Pass"} />
+      </Stepper>
 
       <section className="grid grid-cols-1 gap-4 rounded-3xl border-2 border-[#90CAF9] bg-white p-6 shadow-xs lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-8">
@@ -216,7 +233,13 @@ export default function PatientProvePage() {
       {busyCircuit && (
         <div className="flex items-center justify-center gap-3 rounded-3xl border-2 border-[#2196F3] bg-[#E3F2FD] p-5 text-lg font-extrabold text-[#0D47A1]">
           <Loader2 className="h-6 w-6 animate-spin text-[#2196F3]" />
-          <span>{t.prove.generating}</span>
+          <DecryptedText
+            text={t.prove.generating}
+            animateOn="view"
+            sequential={true}
+            speed={40}
+            scrambleColor="#2196F3"
+          />
         </div>
       )}
 
@@ -238,26 +261,33 @@ export default function PatientProvePage() {
               type="button"
               disabled={busyCircuit !== null || !hasRecord}
               onClick={() => generateProofFor(opt.id)}
-              className="flex h-full flex-col justify-between rounded-3xl border-2 border-[#90CAF9] bg-white p-6 text-left shadow-xs transition hover:border-[#0D47A1] hover:bg-[#E3F2FD]/35 active:scale-[0.99] disabled:opacity-50"
+              className="block h-full text-left disabled:opacity-50"
             >
-              <div>
-                <div
-                  className={`flex h-14 w-14 items-center justify-center rounded-2xl ${opt.color}`}
-                >
-                  <Icon className="h-7 w-7" />
+              <SpotlightCard
+                theme="light"
+                spotlightColor="#2196F3"
+                intensity={0.2}
+                className="flex h-full flex-col justify-between border-2 border-[#90CAF9] !p-6 transition hover:border-[#0D47A1]"
+              >
+                <div>
+                  <div
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${opt.color}`}
+                  >
+                    <Icon className="h-7 w-7" />
+                  </div>
+                  <div className="mt-4 text-xl font-extrabold text-[#0F172A]">
+                    {copy.title}
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-[#0D47A1]">
+                    {copy.desc}
+                  </div>
                 </div>
-                <div className="mt-4 text-xl font-extrabold text-[#0F172A]">
-                  {copy.title}
-                </div>
-                <div className="mt-1 text-sm font-semibold text-[#0D47A1]">
-                  {copy.desc}
-                </div>
-              </div>
 
-              <div className="mt-4 inline-flex items-start gap-1.5 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-[#B91C1C]">
-                <EyeOff className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{copy.hidden}</span>
-              </div>
+                <div className="mt-4 inline-flex items-start gap-1.5 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-[#B91C1C]">
+                  <EyeOff className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{copy.hidden}</span>
+                </div>
+              </SpotlightCard>
             </button>
           );
         })}

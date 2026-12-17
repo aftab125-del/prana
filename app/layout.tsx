@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n/useTranslation";
 import { VaultSessionProvider } from "@/lib/vault/session";
 import { RoleNav } from "@/components/RoleNav";
+import { AppShellWrapper } from "@/components/AppShellWrapper";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -43,10 +44,12 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#F2F8FE] text-[#0F172A] antialiased">
         <LanguageProvider>
           <VaultSessionProvider>
-            <RoleNav />
-            <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 lg:px-8">
-              {children}
-            </main>
+            <AppShellWrapper>
+              <RoleNav />
+              <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 lg:px-8">
+                {children}
+              </main>
+            </AppShellWrapper>
           </VaultSessionProvider>
         </LanguageProvider>
       </body>
