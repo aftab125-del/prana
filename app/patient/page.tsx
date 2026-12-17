@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Fingerprint, LockKeyhole, Sparkles, UserCheck } from "lucide-react";
+import {
+  Fingerprint,
+  LockKeyhole,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  UserCheck,
+} from "lucide-react";
 import { useVaultSession } from "@/lib/vault/session";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { PinPad } from "@/components/PinPad";
@@ -18,6 +25,7 @@ export default function PatientUnlockPage() {
     createVault,
     unlockWithPin,
     unlockWithBiometric,
+    importEncryptedBackup,
   } = useVaultSession();
   const { t, lang } = useTranslation();
 
@@ -25,7 +33,9 @@ export default function PatientUnlockPage() {
   const [displayName, setDisplayName] = useState("Ramesh Kumar");
   const [abhaAddress, setAbhaAddress] = useState("ramesh.rampur@abdm");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isUnlocked) {
@@ -66,7 +76,16 @@ export default function PatientUnlockPage() {
     return () => {
       cancelled = true;
     };
-  }, [abhaAddress, busy, createVault, displayName, hasProfile, pin, t.unlock.wrongPin, unlockWithPin]);
+  }, [
+    abhaAddress,
+    busy,
+    createVault,
+    displayName,
+    hasProfile,
+    pin,
+    t.unlock.wrongPin,
+    unlockWithPin,
+  ]);
 
   const handleQuickDemo = async () => {
     setBusy(true);
@@ -94,11 +113,30 @@ export default function PatientUnlockPage() {
           : "Biometric unavailable. Please enter PIN."
       );
     } else {
-      setError(
+      setNotice(
         lang === "hi"
           ? "बायोमेट्रिक जाँच सफल — अब पिन से एन्क्रिप्शन कुंजी खोलें।"
           : "Biometric verified — enter PIN to decrypt local AES key."
       );
+    }
+  };
+
+  const handleRestoreBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const text = await file.text();
+      await importEncryptedBackup(text);
+      setNotice(
+        lang === "hi"
+          ? "बैकअप फ़ाइल लोड हो गई। अब अपने 4 अंकों के पिन से खोलें।"
+          : "Encrypted backup imported. Enter your 4-digit PIN to unlock."
+      );
+      setPin("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid backup file");
     }
   };
 
@@ -111,87 +149,171 @@ export default function PatientUnlockPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-5">
-      <section className="rounded-3xl border-2 border-[#14532D]/15 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#14532D]">
-            <LockKeyhole className="h-6 w-6" />
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      {/* Left Context & Quick Actions Panel */}
+      <div className="space-y-5 lg:col-span-7">
+        <section className="rounded-3xl border-2 border-[#14532D]/15 bg-white p-6 shadow-xs lg:p-8">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#14532D]">
+              <LockKeyhole className="h-7 w-7" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold text-[#14532D] sm:text-3xl">
+                {hasProfile ? t.unlock.title : t.unlock.createTitle}
+              </h1>
+              <p className="mt-1 text-sm font-medium text-[#64748B] sm:text-base">
+                {hasProfile ? t.unlock.subtitle : t.unlock.createSubtitle}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-extrabold text-[#14532D]">
-              {hasProfile ? t.unlock.title : t.unlock.createTitle}
-            </h1>
-            <p className="text-sm font-medium text-[#64748B]">
-              {hasProfile ? t.unlock.subtitle : t.unlock.createSubtitle}
+
+          {hasProfile && profile && (
+            <div className="mt-5 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-[#ECFDF5] px-4 py-3 text-sm font-bold text-[#14532D]">
+              <UserCheck className="h-5 w-5 shrink-0" />
+              <span>{profile.displayName}</span>
+              <span className="text-xs font-semibold text-[#64748B]">
+                ({profile.abhaAddress})
+              </span>
+            </div>
+          )}
+
+          {!hasProfile && (
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+                  {lang === "hi" ? "आपका नाम" : "Full Name"}
+                </label>
+                <input
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder={t.unlock.namePlaceholder}
+                  className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-4 py-3 text-base font-semibold text-[#1E293B] focus:border-[#14532D] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+                  {lang === "hi" ? "ABHA आईडी" : "ABHA Address"}
+                </label>
+                <input
+                  type="text"
+                  value={abhaAddress}
+                  onChange={(e) => setAbhaAddress(e.target.value)}
+                  placeholder={t.unlock.abhaPlaceholder}
+                  className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-4 py-3 text-base font-semibold text-[#1E293B] focus:border-[#14532D] focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <VoiceSpeakerButton text={t.unlock.voicePrompt} />
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleQuickDemo}
+              className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#D97706] bg-amber-50 px-4 py-3 text-base font-extrabold text-[#92400E] shadow-xs transition hover:bg-amber-100 disabled:opacity-60"
+            >
+              <Sparkles className="h-5 w-5" />
+              <span>{t.unlock.quickDemo} (1234)</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Encrypted Backup Restore & Security Guarantee */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="rounded-3xl border border-slate-200 bg-white p-5">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-[#14532D]">
+              <ShieldCheck className="h-5 w-5" />
+              <span>
+                {lang === "hi" ? "जीरो-सर्वर स्टोरेज" : "Local-First Vault"}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+              {lang === "hi"
+                ? "आपकी रिपोर्ट ब्राउज़र के IndexedDB में AES-256-GCM से बंद रहती हैं। कोई भी क्लाउड सर्वर इसे नहीं पढ़ सकता।"
+                : "Records remain encrypted with AES-256-GCM inside your browser. Zero plaintext leaves your device."}
             </p>
           </div>
-        </div>
 
-        {hasProfile && profile && (
-          <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#FAF8F5] px-4 py-2.5 text-sm font-bold text-[#1E293B]">
-            <UserCheck className="h-4 w-4 text-[#14532D]" />
-            <span>{profile.displayName}</span>
-            <span className="text-xs font-normal text-[#64748B]">
-              ({profile.abhaAddress})
-            </span>
-          </div>
-        )}
-
-        {!hasProfile && (
-          <div className="mt-4 space-y-3">
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[#1E293B]">
+                <Upload className="h-5 w-5 text-[#14532D]" />
+                <span>
+                  {lang === "hi"
+                    ? "पुराना बैकअप वापस लाएँ"
+                    : "Restore .prana Backup"}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#64748B]">
+                {lang === "hi"
+                  ? "नए फ़ोन या ब्राउज़र पर अपनी एन्क्रिप्टेड फ़ाइल खोलें।"
+                  : "Import an encrypted .prana vault file from another device."}
+              </p>
+            </div>
             <input
-              type="text"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder={t.unlock.namePlaceholder}
-              className="w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-4 py-3 text-base font-semibold text-[#1E293B] focus:border-[#14532D] focus:outline-none"
+              ref={fileInputRef}
+              type="file"
+              accept=".prana,.json"
+              onChange={handleRestoreBackup}
+              className="hidden"
             />
-            <input
-              type="text"
-              value={abhaAddress}
-              onChange={(e) => setAbhaAddress(e.target.value)}
-              placeholder={t.unlock.abhaPlaceholder}
-              className="w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-4 py-3 text-base font-semibold text-[#1E293B] focus:border-[#14532D] focus:outline-none"
-            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="mt-3 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-[#FAF8F5] px-3 py-2 text-xs font-bold text-[#1E293B] hover:bg-slate-100"
+            >
+              <Upload className="h-4 w-4" />
+              <span>
+                {lang === "hi" ? "फ़ाइल चुनें (.prana)" : "Choose Backup File"}
+              </span>
+            </button>
           </div>
-        )}
+        </section>
+      </div>
 
-        <div className="mt-4">
-          <VoiceSpeakerButton text={t.unlock.voicePrompt} />
+      {/* Right PIN Pad Card */}
+      <section className="rounded-3xl border-2 border-[#14532D]/15 bg-white p-6 shadow-xs lg:col-span-5">
+        <div className="mb-4 text-center">
+          <h2 className="text-lg font-extrabold text-[#1E293B]">
+            {lang === "hi" ? "4 अंकों का पिन" : "4-Digit Security PIN"}
+          </h2>
+          <p className="text-xs font-medium text-[#64748B]">
+            {hasProfile
+              ? lang === "hi"
+                ? "ताला खोलने के लिए पिन दबाएँ"
+                : "Tap digits to unlock your locker"
+              : lang === "hi"
+                ? "नया पिन सेट करने के लिए 4 अंक चुनें"
+                : "Choose 4 digits to create your locker"}
+          </p>
         </div>
 
         {error && (
-          <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-bold text-[#B91C1C]">
+          <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-bold text-[#B91C1C]">
             {error}
           </div>
         )}
+        {notice && (
+          <div className="mb-4 rounded-2xl border border-emerald-200 bg-[#ECFDF5] px-4 py-3 text-center text-sm font-bold text-[#14532D]">
+            {notice}
+          </div>
+        )}
 
-        <div className="mt-6">
-          <PinPad pin={pin} onChange={setPin} disabled={busy} />
-        </div>
+        <PinPad pin={pin} onChange={setPin} disabled={busy} />
 
         {hasProfile && profile?.webauthnCredentialId && (
           <button
             type="button"
             onClick={handleBiometric}
-            className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-base font-bold text-[#1E293B]"
+            className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-base font-bold text-[#1E293B]"
           >
             <Fingerprint className="h-5 w-5 text-[#14532D]" />
             <span>{t.unlock.biometricBtn}</span>
           </button>
         )}
       </section>
-
-      {/* Instant Hackathon Demo Button */}
-      <button
-        type="button"
-        disabled={busy}
-        onClick={handleQuickDemo}
-        className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-3xl border-2 border-[#D97706] bg-amber-50 px-5 py-3 text-base font-extrabold text-[#92400E] shadow-xs transition hover:bg-amber-100 disabled:opacity-60"
-      >
-        <Sparkles className="h-5 w-5" />
-        <span>{t.unlock.quickDemo} (PIN: 1234)</span>
-      </button>
     </div>
   );
 }

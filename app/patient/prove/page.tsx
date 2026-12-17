@@ -21,7 +21,7 @@ import type { CircuitId, CompactPranaProofPayload } from "@/lib/zk/types";
 
 export default function PatientProvePage() {
   const router = useRouter();
-  const { isUnlocked, records } = useVaultSession();
+  const { isUnlocked, records, refreshProofs } = useVaultSession();
   const { t, lang } = useTranslation();
 
   const [busyCircuit, setBusyCircuit] = useState<CircuitId | null>(null);
@@ -159,6 +159,7 @@ export default function PatientProvePage() {
         createdAt: Date.now(),
       });
 
+      await refreshProofs();
       router.push(`/patient/share/${proofId}`);
     } catch (err) {
       const raw = err instanceof Error ? err.message : "Failed";
@@ -187,21 +188,27 @@ export default function PatientProvePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
-      <Link
-        href="/patient/vault"
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1E293B]"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>{t.common.back}</span>
-      </Link>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          href="/patient/vault"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1E293B]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>{t.common.back}</span>
+        </Link>
+      </div>
 
-      <section className="rounded-3xl border-2 border-[#14532D]/15 bg-white p-5 shadow-xs">
-        <h1 className="text-2xl font-extrabold text-[#14532D]">{t.prove.title}</h1>
-        <p className="mt-1 text-base font-medium text-[#64748B]">
-          {t.prove.subtitle}
-        </p>
-        <div className="mt-4">
+      <section className="grid grid-cols-1 gap-4 rounded-3xl border-2 border-[#14532D]/15 bg-white p-6 shadow-xs lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-8">
+          <h1 className="text-2xl font-extrabold text-[#14532D] sm:text-3xl">
+            {t.prove.title}
+          </h1>
+          <p className="mt-1 text-base font-medium text-[#64748B]">
+            {t.prove.subtitle}
+          </p>
+        </div>
+        <div className="lg:col-span-4">
           <VoiceSpeakerButton text={t.prove.voiceSummary} />
         </div>
       </section>
@@ -219,7 +226,7 @@ export default function PatientProvePage() {
         </div>
       )}
 
-      <div className="space-y-3.5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {options.map((opt) => {
           const Icon = opt.icon;
           const copy = t.prove.options[opt.id];
@@ -231,26 +238,25 @@ export default function PatientProvePage() {
               type="button"
               disabled={busyCircuit !== null || !hasRecord}
               onClick={() => generateProofFor(opt.id)}
-              className="w-full rounded-3xl border-2 border-slate-200 bg-white p-5 text-left shadow-xs transition hover:border-[#14532D] active:scale-[0.99] disabled:opacity-50"
+              className="flex h-full flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-6 text-left shadow-xs transition hover:border-[#14532D] active:scale-[0.99] disabled:opacity-50"
             >
-              <div className="flex items-start gap-4">
+              <div>
                 <div
-                  className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${opt.color}`}
+                  className={`flex h-14 w-14 items-center justify-center rounded-2xl ${opt.color}`}
                 >
                   <Icon className="h-7 w-7" />
                 </div>
-                <div className="flex-1">
-                  <div className="text-xl font-extrabold text-[#1E293B]">
-                    {copy.title}
-                  </div>
-                  <div className="mt-0.5 text-sm font-semibold text-[#14532D]">
-                    {copy.desc}
-                  </div>
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1 text-xs font-bold text-[#B91C1C]">
-                    <EyeOff className="h-3.5 w-3.5" />
-                    <span>{copy.hidden}</span>
-                  </div>
+                <div className="mt-4 text-xl font-extrabold text-[#1E293B]">
+                  {copy.title}
                 </div>
+                <div className="mt-1 text-sm font-semibold text-[#14532D]">
+                  {copy.desc}
+                </div>
+              </div>
+
+              <div className="mt-4 inline-flex items-start gap-1.5 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-[#B91C1C]">
+                <EyeOff className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{copy.hidden}</span>
               </div>
             </button>
           );

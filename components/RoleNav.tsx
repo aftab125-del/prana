@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FlaskConical, ShieldCheck, Stethoscope, Wifi, WifiOff } from "lucide-react";
+import { FlaskConical, Home, ShieldCheck, Stethoscope, Wifi, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PranaLogo } from "./PranaLogo";
 import { LanguageToggle } from "./LanguageToggle";
@@ -26,16 +26,32 @@ export function RoleNav() {
   }, []);
 
   const links = [
-    { href: "/patient", label: t.nav.patient, icon: ShieldCheck, active: pathname.startsWith("/patient") },
-    { href: "/clinic", label: t.nav.clinic, icon: Stethoscope, active: pathname.startsWith("/clinic") },
-    { href: "/lab", label: t.nav.lab, icon: FlaskConical, active: pathname.startsWith("/lab") },
+    { href: "/", label: t.nav.home, icon: Home, active: pathname === "/" },
+    {
+      href: "/patient",
+      label: t.nav.patient,
+      icon: ShieldCheck,
+      active: pathname.startsWith("/patient"),
+    },
+    {
+      href: "/clinic",
+      label: t.nav.clinic,
+      icon: Stethoscope,
+      active: pathname.startsWith("/clinic"),
+    },
+    {
+      href: "/lab",
+      label: t.nav.lab,
+      icon: FlaskConical,
+      active: pathname.startsWith("/lab"),
+    },
   ];
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#FAF8F5]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <PranaLogo size={36} />
+          <PranaLogo size={38} />
           <div>
             <div className="text-lg font-extrabold leading-tight text-[#14532D]">
               {t.appName}
@@ -43,6 +59,27 @@ export function RoleNav() {
             <div className="text-xs font-medium text-[#64748B]">{t.appTagline}</div>
           </div>
         </Link>
+
+        {/* Desktop Inline Navigation */}
+        <nav className="hidden items-center gap-1.5 md:flex">
+          {links.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
+                  item.active
+                    ? "bg-[#14532D] text-white shadow-xs"
+                    : "border border-slate-200 bg-white text-[#1E293B] hover:bg-slate-50"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
         <div className="flex items-center gap-2">
           <span
@@ -53,13 +90,16 @@ export function RoleNav() {
             }`}
           >
             {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-            {online ? t.common.online : t.common.offline}
+            <span className="hidden sm:inline">
+              {online ? t.common.online : t.common.offline}
+            </span>
           </span>
           <LanguageToggle />
         </div>
       </div>
 
-      <nav className="mx-auto flex max-w-4xl gap-1.5 overflow-x-auto px-4 pb-2.5">
+      {/* Mobile Scrollable Role Switcher */}
+      <nav className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 pb-2.5 md:hidden">
         {links.map((item) => {
           const Icon = item.icon;
           return (
@@ -69,7 +109,7 @@ export function RoleNav() {
               className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
                 item.active
                   ? "bg-[#14532D] text-white shadow-xs"
-                  : "bg-white text-[#1E293B] border border-slate-200 hover:bg-slate-50"
+                  : "border border-slate-200 bg-white text-[#1E293B] hover:bg-slate-50"
               }`}
             >
               <Icon className="h-4 w-4" />

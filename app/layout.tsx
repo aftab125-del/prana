@@ -44,7 +44,9 @@ export default function RootLayout({
         <LanguageProvider>
           <VaultSessionProvider>
             <RoleNav />
-            <main className="mx-auto max-w-4xl px-4 pb-16 pt-5">{children}</main>
+            <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+              {children}
+            </main>
           </VaultSessionProvider>
         </LanguageProvider>
       </body>
