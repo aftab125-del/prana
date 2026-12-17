@@ -1,0 +1,41 @@
+{
+  "name": "prana-health-locker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "zk:compile": "powershell -ExecutionPolicy Bypass -File circuits/scripts/compile-circuits.ps1",
+    "zk:test": "npx tsx circuits/scripts/test-circuits.ts"
+  },
+  "dependencies": {
+    "@serwist/next": "^9.0.0",
+    "@simplewebauthn/browser": "^13.0.0",
+    "circomlibjs": "^0.1.7",
+    "dexie": "^4.0.11",
+    "dexie-react-hooks": "^1.1.7",
+    "fflate": "^0.8.2",
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^0.487.0",
+    "next": "^15.3.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "serwist": "^9.0.0",
+    "snarkjs": "^0.7.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.14.0",
+    "@types/offscreencanvas": "^2019.7.3",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "circomlib": "^2.0.5",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
