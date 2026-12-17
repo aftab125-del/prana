@@ -119,13 +119,13 @@ export default function PatientVaultPage() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
       {/* Left Sidebar: Profile, Actions, Backup & Voice */}
       <aside className="space-y-4 lg:col-span-4">
-        <section className="rounded-3xl border-2 border-[#14532D]/15 bg-white p-5 shadow-xs">
+        <section className="rounded-3xl border-2 border-[#90CAF9] bg-white p-5 shadow-xs">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-extrabold text-[#14532D]">
+              <h1 className="text-2xl font-extrabold text-[#0D47A1]">
                 {t.vault.greeting}, {profile.displayName}
               </h1>
-              <p className="mt-0.5 text-sm font-semibold text-[#64748B]">
+              <p className="mt-0.5 text-sm font-semibold text-[#475569]">
                 ABHA: {profile.abhaAddress}
               </p>
             </div>
@@ -135,7 +135,7 @@ export default function PatientVaultPage() {
                 lockVault();
                 router.replace("/patient");
               }}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl border-2 border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-[#1E293B] hover:bg-slate-100"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl border-2 border-[#90CAF9] bg-[#E3F2FD]/60 px-3 py-2 text-xs font-bold text-[#0D47A1] hover:bg-[#E3F2FD]"
             >
               <Lock className="h-4 w-4" />
               <span>{t.common.lock}</span>
@@ -149,7 +149,7 @@ export default function PatientVaultPage() {
           <div className="mt-4 space-y-2.5">
             <Link
               href="/patient/prove"
-              className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#14532D] px-5 py-3 text-base font-extrabold text-white shadow-sm transition hover:bg-[#166534]"
+              className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#0D47A1] px-5 py-3 text-base font-extrabold text-white shadow-sm transition hover:bg-[#1565C0]"
             >
               <QrCode className="h-5 w-5" />
               <span>{t.vault.createProof}</span>
@@ -159,28 +159,28 @@ export default function PatientVaultPage() {
               type="button"
               disabled={busy}
               onClick={handleFetchInbox}
-              className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-[#14532D] bg-white px-5 py-3 text-base font-extrabold text-[#14532D] transition hover:bg-[#ECFDF5] disabled:opacity-60"
+              className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-[#2196F3] bg-white px-5 py-3 text-base font-extrabold text-[#0D47A1] transition hover:bg-[#E3F2FD] disabled:opacity-60"
             >
-              <DownloadCloud className="h-5 w-5" />
+              <DownloadCloud className="h-5 w-5 text-[#2196F3]" />
               <span>{t.vault.fetchLab}</span>
             </button>
           </div>
         </section>
 
         {/* Privacy Assurance Banner */}
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706]" />
+        <div className="flex items-start gap-3 rounded-2xl border border-[#90CAF9] bg-[#E3F2FD] p-4 text-sm font-semibold text-[#0D47A1]">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#2196F3]" />
           <p>{t.vault.privacyNote}</p>
         </div>
 
         {/* Vault Security Controls (Backup + Biometric) */}
-        <section className="space-y-2.5 rounded-3xl border border-slate-200 bg-white p-4">
+        <section className="space-y-2.5 rounded-3xl border border-[#90CAF9]/70 bg-white p-4">
           <button
             type="button"
             onClick={handleExportBackup}
-            className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-[#FAF8F5] px-4 py-2 text-sm font-bold text-[#1E293B] hover:bg-slate-100"
+            className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-4 py-2 text-sm font-bold text-[#0D47A1] hover:bg-[#E3F2FD]"
           >
-            <Download className="h-4 w-4 text-[#14532D]" />
+            <Download className="h-4 w-4 text-[#2196F3]" />
             <span>
               {lang === "hi"
                 ? "एन्क्रिप्टेड बैकअप सेव करें (.prana)"
@@ -192,9 +192,9 @@ export default function PatientVaultPage() {
             <button
               type="button"
               onClick={handleBiometricEnroll}
-              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-[#64748B] hover:bg-slate-50"
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-[#90CAF9]/70 bg-white px-4 py-2 text-sm font-bold text-[#475569] hover:bg-[#E3F2FD]/40"
             >
-              <Fingerprint className="h-4 w-4 text-[#14532D]" />
+              <Fingerprint className="h-4 w-4 text-[#2196F3]" />
               <span>
                 {lang === "hi"
                   ? "फ़िंगरप्रिंट जल्दी अनलॉक जोड़ें"
@@ -208,14 +208,14 @@ export default function PatientVaultPage() {
       {/* Main Content: Health Cards Grid + Saved Proof History */}
       <div className="space-y-6 lg:col-span-8">
         {statusMsg && (
-          <div className="rounded-2xl border border-emerald-200 bg-[#ECFDF5] px-4 py-3 text-sm font-bold text-[#14532D]">
+          <div className="rounded-2xl border border-[#90CAF9] bg-[#E3F2FD] px-4 py-3 text-sm font-bold text-[#0D47A1]">
             {statusMsg}
           </div>
         )}
 
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-[#1E293B]">
+            <h2 className="text-lg font-extrabold text-[#0D47A1]">
               {lang === "hi"
                 ? `मेरी सुरक्षित रिपोर्ट (${records.length})`
                 : `Encrypted Lab Records (${records.length})`}
@@ -223,15 +223,15 @@ export default function PatientVaultPage() {
           </div>
 
           {records.length === 0 ? (
-            <div className="rounded-3xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
-              <p className="text-base font-semibold text-[#64748B]">
+            <div className="rounded-3xl border-2 border-dashed border-[#90CAF9] bg-white p-8 text-center">
+              <p className="text-base font-semibold text-[#475569]">
                 {t.vault.noRecords}
               </p>
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleLoadStarter}
-                className="mt-4 inline-flex min-h-[52px] items-center gap-2 rounded-2xl bg-[#D97706] px-5 py-3 text-base font-extrabold text-white shadow-xs"
+                className="mt-4 inline-flex min-h-[52px] items-center gap-2 rounded-2xl bg-[#2196F3] px-5 py-3 text-base font-extrabold text-white shadow-xs"
               >
                 <Sparkles className="h-5 w-5" />
                 <span>{t.vault.loadStarter}</span>
@@ -247,9 +247,9 @@ export default function PatientVaultPage() {
         </section>
 
         {/* Saved Proof Passes History */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center gap-2 text-base font-extrabold text-[#1E293B]">
-            <History className="h-5 w-5 text-[#14532D]" />
+        <section className="rounded-3xl border border-[#90CAF9]/70 bg-white p-5 shadow-xs">
+          <div className="flex items-center gap-2 text-base font-extrabold text-[#0D47A1]">
+            <History className="h-5 w-5 text-[#2196F3]" />
             <span>
               {lang === "hi"
                 ? `बनाई गई सुरक्षित पर्चियाँ (${proofs.length})`
@@ -258,7 +258,7 @@ export default function PatientVaultPage() {
           </div>
 
           {proofs.length === 0 ? (
-            <p className="mt-2 text-sm text-[#64748B]">
+            <p className="mt-2 text-sm text-[#475569]">
               {lang === "hi"
                 ? "अभी कोई QR पर्ची नहीं बनी है। 'सुरक्षित सबूत बनाएँ' दबाएँ।"
                 : "No QR passes generated yet. Click Create Safe Proof to make one."}
@@ -269,19 +269,19 @@ export default function PatientVaultPage() {
                 <Link
                   key={p.id}
                   href={`/patient/share/${p.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-[#ECFDF5]/60 p-3.5 transition hover:bg-[#ECFDF5]"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#90CAF9] bg-[#E3F2FD]/50 p-3.5 transition hover:bg-[#E3F2FD]"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-extrabold text-[#14532D]">
+                    <div className="truncate text-sm font-extrabold text-[#0D47A1]">
                       {lang === "hi" ? p.claimLabelHi : p.claimLabelEn}
                     </div>
-                    <div className="text-xs text-[#64748B]">
+                    <div className="text-xs text-[#475569]">
                       {new Date(p.createdAt).toLocaleString(
                         lang === "hi" ? "hi-IN" : "en-IN"
                       )}
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[#14532D]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#2196F3]" />
                 </Link>
               ))}
             </div>

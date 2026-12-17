@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Patient-Controlled Interoperable ABDM Health Locker with Zero-Knowledge Proofs",
     start_url: "/",
     display: "standalone",
-    background_color: "#FAF8F5",
-    theme_color: "#14532D",
+    background_color: "#E3F2FD",
+    theme_color: "#0D47A1",
     icons: [
       {
         src: "/icons/prana-icon.svg",

@@ -182,9 +182,9 @@ export default function PatientProvePage() {
     icon: typeof ShieldCheck;
     color: string;
   }> = [
-    { id: "disease_clearance", icon: ShieldCheck, color: "bg-[#14532D] text-white" },
-    { id: "sugar_range", icon: Droplets, color: "bg-teal-700 text-white" },
-    { id: "eligibility_check", icon: Syringe, color: "bg-[#312E81] text-white" },
+    { id: "disease_clearance", icon: ShieldCheck, color: "bg-[#0D47A1] text-white" },
+    { id: "sugar_range", icon: Droplets, color: "bg-[#2196F3] text-white" },
+    { id: "eligibility_check", icon: Syringe, color: "bg-[#1565C0] text-white" },
   ];
 
   return (
@@ -192,19 +192,19 @@ export default function PatientProvePage() {
       <div className="flex items-center justify-between gap-4">
         <Link
           href="/patient/vault"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1E293B]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#90CAF9] bg-white px-4 py-2 text-sm font-bold text-[#0D47A1] hover:bg-[#E3F2FD]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{t.common.back}</span>
         </Link>
       </div>
 
-      <section className="grid grid-cols-1 gap-4 rounded-3xl border-2 border-[#14532D]/15 bg-white p-6 shadow-xs lg:grid-cols-12 lg:items-center">
+      <section className="grid grid-cols-1 gap-4 rounded-3xl border-2 border-[#90CAF9] bg-white p-6 shadow-xs lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-8">
-          <h1 className="text-2xl font-extrabold text-[#14532D] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold text-[#0D47A1] sm:text-3xl">
             {t.prove.title}
           </h1>
-          <p className="mt-1 text-base font-medium text-[#64748B]">
+          <p className="mt-1 text-base font-medium text-[#475569]">
             {t.prove.subtitle}
           </p>
         </div>
@@ -214,8 +214,8 @@ export default function PatientProvePage() {
       </section>
 
       {busyCircuit && (
-        <div className="flex items-center justify-center gap-3 rounded-3xl border-2 border-[#14532D] bg-[#ECFDF5] p-5 text-lg font-extrabold text-[#14532D]">
-          <Loader2 className="h-6 w-6 animate-spin" />
+        <div className="flex items-center justify-center gap-3 rounded-3xl border-2 border-[#2196F3] bg-[#E3F2FD] p-5 text-lg font-extrabold text-[#0D47A1]">
+          <Loader2 className="h-6 w-6 animate-spin text-[#2196F3]" />
           <span>{t.prove.generating}</span>
         </div>
       )}
@@ -238,7 +238,7 @@ export default function PatientProvePage() {
               type="button"
               disabled={busyCircuit !== null || !hasRecord}
               onClick={() => generateProofFor(opt.id)}
-              className="flex h-full flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-6 text-left shadow-xs transition hover:border-[#14532D] active:scale-[0.99] disabled:opacity-50"
+              className="flex h-full flex-col justify-between rounded-3xl border-2 border-[#90CAF9] bg-white p-6 text-left shadow-xs transition hover:border-[#0D47A1] hover:bg-[#E3F2FD]/35 active:scale-[0.99] disabled:opacity-50"
             >
               <div>
                 <div
@@ -246,10 +246,10 @@ export default function PatientProvePage() {
                 >
                   <Icon className="h-7 w-7" />
                 </div>
-                <div className="mt-4 text-xl font-extrabold text-[#1E293B]">
+                <div className="mt-4 text-xl font-extrabold text-[#0F172A]">
                   {copy.title}
                 </div>
-                <div className="mt-1 text-sm font-semibold text-[#14532D]">
+                <div className="mt-1 text-sm font-semibold text-[#0D47A1]">
                   {copy.desc}
                 </div>
               </div>

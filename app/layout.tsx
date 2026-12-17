@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14532D",
+  themeColor: "#0D47A1",
   width: "device-width",
   initialScale: 1,
 };
@@ -40,11 +40,11 @@ export default function RootLayout({
       lang="hi"
       className={`${notoSans.variable} ${notoDevanagari.variable}`}
     >
-      <body className="min-h-screen bg-[#FAF8F5] text-[#1E293B] antialiased">
+      <body className="min-h-screen bg-[#F2F8FE] text-[#0F172A] antialiased">
         <LanguageProvider>
           <VaultSessionProvider>
             <RoleNav />
-            <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+            <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 lg:px-8">
               {children}
             </main>
           </VaultSessionProvider>

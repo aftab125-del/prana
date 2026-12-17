@@ -8,18 +8,18 @@ export function LanguageToggle() {
 
   return (
     <div
-      className="inline-flex items-center rounded-full border-2 border-[#14532D]/20 bg-white p-1 shadow-xs"
+      className="inline-flex items-center rounded-full border-2 border-[#90CAF9] bg-white p-1 shadow-xs"
       role="group"
       aria-label="Language switch"
     >
-      <Languages className="ml-2 mr-1.5 h-4 w-4 text-[#14532D]" />
+      <Languages className="ml-2 mr-1.5 h-4 w-4 text-[#0D47A1]" />
       <button
         type="button"
         onClick={() => setLang("hi")}
         className={`min-h-[36px] rounded-full px-3 text-sm font-bold transition ${
           lang === "hi"
-            ? "bg-[#14532D] text-white"
-            : "text-[#1E293B] hover:bg-slate-100"
+            ? "bg-[#0D47A1] text-white"
+            : "text-[#0F172A] hover:bg-[#E3F2FD]"
         }`}
       >
         हिंदी
@@ -29,8 +29,8 @@ export function LanguageToggle() {
         onClick={() => setLang("en")}
         className={`min-h-[36px] rounded-full px-3 text-sm font-bold transition ${
           lang === "en"
-            ? "bg-[#14532D] text-white"
-            : "text-[#1E293B] hover:bg-slate-100"
+            ? "bg-[#0D47A1] text-white"
+            : "text-[#0F172A] hover:bg-[#E3F2FD]"
         }`}
       >
         English

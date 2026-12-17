@@ -38,12 +38,12 @@ export function ProofQRCard({ proofRow }: { proofRow: StoredProofRow }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border-2 border-[#14532D] bg-white shadow-md">
+    <div className="overflow-hidden rounded-3xl border-2 border-[#0D47A1] bg-white shadow-md">
       {/* Header */}
-      <div className="bg-[#14532D] px-5 py-4 text-white">
+      <div className="bg-[#0D47A1] px-5 py-4 text-white">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-6 w-6 text-emerald-300" />
+            <ShieldCheck className="h-6 w-6 text-[#90CAF9]" />
             <span className="text-lg font-extrabold">{t.share.title}</span>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
@@ -51,24 +51,24 @@ export function ProofQRCard({ proofRow }: { proofRow: StoredProofRow }) {
             {t.common.offlineReady}
           </span>
         </div>
-        <p className="mt-1 text-xs text-emerald-100">
+        <p className="mt-1 text-xs text-[#E3F2FD]">
           {t.share.issuedBy}: {issuerText}
         </p>
       </div>
 
       {/* Shown Claim Banner */}
-      <div className="border-b border-emerald-200 bg-[#ECFDF5] px-5 py-4">
-        <div className="text-xs font-extrabold uppercase tracking-wider text-[#14532D]">
+      <div className="border-b border-[#90CAF9] bg-[#E3F2FD] px-5 py-4">
+        <div className="text-xs font-extrabold uppercase tracking-wider text-[#0D47A1]">
           {t.share.shownLabel}
         </div>
-        <div className="mt-1 text-xl font-extrabold text-[#14532D]">{claimText}</div>
+        <div className="mt-1 text-xl font-extrabold text-[#0D47A1]">{claimText}</div>
       </div>
 
       {/* QR Code */}
       <div className="flex flex-col items-center px-5 py-6">
         <div
           ref={qrContainerRef}
-          className="rounded-2xl border-2 border-slate-200 bg-white p-3 shadow-xs"
+          className="rounded-2xl border-2 border-[#90CAF9] bg-white p-3 shadow-xs"
         >
           <QRCodeCanvas
             value={proofRow.qrString}
@@ -77,7 +77,7 @@ export function ProofQRCard({ proofRow }: { proofRow: StoredProofRow }) {
             includeMargin={false}
           />
         </div>
-        <p className="mt-3 text-center text-sm font-medium text-[#64748B]">
+        <p className="mt-3 text-center text-sm font-medium text-[#475569]">
           {t.share.offlineNote}
         </p>
       </div>
@@ -92,21 +92,21 @@ export function ProofQRCard({ proofRow }: { proofRow: StoredProofRow }) {
       </div>
 
       {/* Action Buttons */}
-      <div className="space-y-3 border-t border-slate-200 bg-slate-50 p-4">
+      <div className="space-y-3 border-t border-[#90CAF9]/50 bg-[#F2F8FE] p-4">
         <VoiceSpeakerButton text={speechText} label={t.share.readAloud} />
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={handleCopy}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-3 py-2 text-sm font-bold text-[#1E293B] hover:bg-slate-100"
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-[#90CAF9] bg-white px-3 py-2 text-sm font-bold text-[#0D47A1] hover:bg-[#E3F2FD]"
           >
-            {copied ? <Check className="h-4 w-4 text-[#14532D]" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-emerald-700" /> : <Copy className="h-4 w-4" />}
             <span>{copied ? t.share.copied : t.share.copyCode}</span>
           </button>
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-[#14532D] bg-[#14532D] px-3 py-2 text-sm font-bold text-white hover:bg-[#166534]"
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-[#0D47A1] bg-[#0D47A1] px-3 py-2 text-sm font-bold text-white hover:bg-[#1565C0]"
           >
             <Download className="h-4 w-4" />
             <span>{t.share.saveCard}</span>

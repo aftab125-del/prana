@@ -143,7 +143,7 @@ export default function PatientUnlockPage() {
   if (isLoading) {
     return (
       <div className="mx-auto max-w-md rounded-3xl bg-white p-8 text-center shadow-xs">
-        <p className="text-lg font-bold text-[#64748B]">{t.common.loading}</p>
+        <p className="text-lg font-bold text-[#475569]">{t.common.loading}</p>
       </div>
     );
   }
@@ -152,26 +152,26 @@ export default function PatientUnlockPage() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
       {/* Left Context & Quick Actions Panel */}
       <div className="space-y-5 lg:col-span-7">
-        <section className="rounded-3xl border-2 border-[#14532D]/15 bg-white p-6 shadow-xs lg:p-8">
+        <section className="rounded-3xl border-2 border-[#90CAF9] bg-white p-6 shadow-xs lg:p-8">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#14532D]">
+            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#E3F2FD] text-[#0D47A1]">
               <LockKeyhole className="h-7 w-7" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold text-[#14532D] sm:text-3xl">
+              <h1 className="text-2xl font-extrabold text-[#0D47A1] sm:text-3xl">
                 {hasProfile ? t.unlock.title : t.unlock.createTitle}
               </h1>
-              <p className="mt-1 text-sm font-medium text-[#64748B] sm:text-base">
+              <p className="mt-1 text-sm font-medium text-[#475569] sm:text-base">
                 {hasProfile ? t.unlock.subtitle : t.unlock.createSubtitle}
               </p>
             </div>
           </div>
 
           {hasProfile && profile && (
-            <div className="mt-5 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-[#ECFDF5] px-4 py-3 text-sm font-bold text-[#14532D]">
-              <UserCheck className="h-5 w-5 shrink-0" />
+            <div className="mt-5 flex items-center gap-2.5 rounded-2xl border border-[#90CAF9] bg-[#E3F2FD] px-4 py-3 text-sm font-bold text-[#0D47A1]">
+              <UserCheck className="h-5 w-5 shrink-0 text-[#2196F3]" />
               <span>{profile.displayName}</span>
-              <span className="text-xs font-semibold text-[#64748B]">
+              <span className="text-xs font-semibold text-[#475569]">
                 ({profile.abhaAddress})
               </span>
             </div>
@@ -180,7 +180,7 @@ export default function PatientUnlockPage() {
           {!hasProfile && (
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+                <label className="block text-xs font-extrabold uppercase text-[#475569]">
                   {lang === "hi" ? "आपका नाम" : "Full Name"}
                 </label>
                 <input
@@ -188,11 +188,11 @@ export default function PatientUnlockPage() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder={t.unlock.namePlaceholder}
-                  className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-4 py-3 text-base font-semibold text-[#1E293B] focus:border-[#14532D] focus:outline-none"
+                  className="mt-1 w-full rounded-2xl border-2 border-[#90CAF9]/70 bg-[#F2F8FE] px-4 py-3 text-base font-semibold text-[#0F172A] focus:border-[#0D47A1] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-extrabold uppercase text-[#64748B]">
+                <label className="block text-xs font-extrabold uppercase text-[#475569]">
                   {lang === "hi" ? "ABHA आईडी" : "ABHA Address"}
                 </label>
                 <input
@@ -200,7 +200,7 @@ export default function PatientUnlockPage() {
                   value={abhaAddress}
                   onChange={(e) => setAbhaAddress(e.target.value)}
                   placeholder={t.unlock.abhaPlaceholder}
-                  className="mt-1 w-full rounded-2xl border-2 border-slate-200 bg-[#FAF8F5] px-4 py-3 text-base font-semibold text-[#1E293B] focus:border-[#14532D] focus:outline-none"
+                  className="mt-1 w-full rounded-2xl border-2 border-[#90CAF9]/70 bg-[#F2F8FE] px-4 py-3 text-base font-semibold text-[#0F172A] focus:border-[#0D47A1] focus:outline-none"
                 />
               </div>
             </div>
@@ -212,9 +212,9 @@ export default function PatientUnlockPage() {
               type="button"
               disabled={busy}
               onClick={handleQuickDemo}
-              className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#D97706] bg-amber-50 px-4 py-3 text-base font-extrabold text-[#92400E] shadow-xs transition hover:bg-amber-100 disabled:opacity-60"
+              className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0D47A1] px-4 py-3 text-base font-extrabold text-white shadow-xs transition hover:bg-[#1565C0] disabled:opacity-60"
             >
-              <Sparkles className="h-5 w-5" />
+              <Sparkles className="h-5 w-5 text-[#90CAF9]" />
               <span>{t.unlock.quickDemo} (1234)</span>
             </button>
           </div>
@@ -222,31 +222,31 @@ export default function PatientUnlockPage() {
 
         {/* Encrypted Backup Restore & Security Guarantee */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-3xl border border-slate-200 bg-white p-5">
-            <div className="flex items-center gap-2 text-sm font-extrabold text-[#14532D]">
-              <ShieldCheck className="h-5 w-5" />
+          <div className="rounded-3xl border border-[#90CAF9]/70 bg-white p-5">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-[#0D47A1]">
+              <ShieldCheck className="h-5 w-5 text-[#2196F3]" />
               <span>
                 {lang === "hi" ? "जीरो-सर्वर स्टोरेज" : "Local-First Vault"}
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
               {lang === "hi"
                 ? "आपकी रिपोर्ट ब्राउज़र के IndexedDB में AES-256-GCM से बंद रहती हैं। कोई भी क्लाउड सर्वर इसे नहीं पढ़ सकता।"
                 : "Records remain encrypted with AES-256-GCM inside your browser. Zero plaintext leaves your device."}
             </p>
           </div>
 
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-col justify-between rounded-3xl border border-[#90CAF9]/70 bg-white p-5">
             <div>
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[#1E293B]">
-                <Upload className="h-5 w-5 text-[#14532D]" />
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A]">
+                <Upload className="h-5 w-5 text-[#2196F3]" />
                 <span>
                   {lang === "hi"
                     ? "पुराना बैकअप वापस लाएँ"
                     : "Restore .prana Backup"}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#64748B]">
+              <p className="mt-1 text-xs text-[#475569]">
                 {lang === "hi"
                   ? "नए फ़ोन या ब्राउज़र पर अपनी एन्क्रिप्टेड फ़ाइल खोलें।"
                   : "Import an encrypted .prana vault file from another device."}
@@ -262,7 +262,7 @@ export default function PatientUnlockPage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="mt-3 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-[#FAF8F5] px-3 py-2 text-xs font-bold text-[#1E293B] hover:bg-slate-100"
+              className="mt-3 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#90CAF9] bg-[#E3F2FD]/50 px-3 py-2 text-xs font-bold text-[#0D47A1] hover:bg-[#E3F2FD]"
             >
               <Upload className="h-4 w-4" />
               <span>
@@ -274,12 +274,12 @@ export default function PatientUnlockPage() {
       </div>
 
       {/* Right PIN Pad Card */}
-      <section className="rounded-3xl border-2 border-[#14532D]/15 bg-white p-6 shadow-xs lg:col-span-5">
+      <section className="rounded-3xl border-2 border-[#90CAF9] bg-white p-6 shadow-xs lg:col-span-5">
         <div className="mb-4 text-center">
-          <h2 className="text-lg font-extrabold text-[#1E293B]">
+          <h2 className="text-lg font-extrabold text-[#0D47A1]">
             {lang === "hi" ? "4 अंकों का पिन" : "4-Digit Security PIN"}
           </h2>
-          <p className="text-xs font-medium text-[#64748B]">
+          <p className="text-xs font-medium text-[#475569]">
             {hasProfile
               ? lang === "hi"
                 ? "ताला खोलने के लिए पिन दबाएँ"
@@ -296,7 +296,7 @@ export default function PatientUnlockPage() {
           </div>
         )}
         {notice && (
-          <div className="mb-4 rounded-2xl border border-emerald-200 bg-[#ECFDF5] px-4 py-3 text-center text-sm font-bold text-[#14532D]">
+          <div className="mb-4 rounded-2xl border border-[#90CAF9] bg-[#E3F2FD] px-4 py-3 text-center text-sm font-bold text-[#0D47A1]">
             {notice}
           </div>
         )}
@@ -307,9 +307,9 @@ export default function PatientUnlockPage() {
           <button
             type="button"
             onClick={handleBiometric}
-            className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-base font-bold text-[#1E293B]"
+            className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#90CAF9] bg-[#E3F2FD]/50 px-4 py-3 text-base font-bold text-[#0D47A1]"
           >
-            <Fingerprint className="h-5 w-5 text-[#14532D]" />
+            <Fingerprint className="h-5 w-5 text-[#2196F3]" />
             <span>{t.unlock.biometricBtn}</span>
           </button>
         )}

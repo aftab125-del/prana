@@ -1,9 +1,16 @@
 @import "tailwindcss";
 
+:root {
+  --prana-ice: #e3f2fd;
+  --prana-azure: #90caf9;
+  --prana-blue: #2196f3;
+  --prana-navy: #0d47a1;
+}
+
 @layer base {
   body {
-    background-color: #faf8f5;
-    color: #1e293b;
+    background-color: #f2f8fe;
+    color: #0f172a;
     font-family: var(--font-noto-sans), var(--font-noto-devanagari), system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }

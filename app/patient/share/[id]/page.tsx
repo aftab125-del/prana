@@ -33,14 +33,14 @@ export default function ShareProofPage() {
     <div className="space-y-5">
       <Link
         href="/patient/vault"
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1E293B]"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#90CAF9] bg-white px-4 py-2 text-sm font-bold text-[#0D47A1] hover:bg-[#E3F2FD]"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{t.common.back}</span>
       </Link>
 
       {loading ? (
-        <div className="rounded-3xl bg-white p-8 text-center font-bold text-[#64748B]">
+        <div className="rounded-3xl bg-white p-8 text-center font-bold text-[#475569]">
           {t.common.loading}
         </div>
       ) : proofRow ? (
@@ -50,9 +50,9 @@ export default function ShareProofPage() {
           </div>
 
           <aside className="space-y-4 lg:col-span-6">
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-              <div className="flex items-center gap-2 text-lg font-extrabold text-[#14532D]">
-                <ShieldCheck className="h-6 w-6" />
+            <section className="rounded-3xl border border-[#90CAF9] bg-white p-6 shadow-xs">
+              <div className="flex items-center gap-2 text-lg font-extrabold text-[#0D47A1]">
+                <ShieldCheck className="h-6 w-6 text-[#2196F3]" />
                 <span>
                   {lang === "hi"
                     ? "ज़िरो-नॉलेज सुरक्षा विवरण"
@@ -60,12 +60,12 @@ export default function ShareProofPage() {
                 </span>
               </div>
               <div className="mt-4 space-y-3">
-                <div className="rounded-2xl border border-emerald-200 bg-[#ECFDF5] p-4">
-                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase text-[#14532D]">
-                    <CheckCircle2 className="h-4 w-4" />
+                <div className="rounded-2xl border border-[#90CAF9] bg-[#E3F2FD] p-4">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase text-[#0D47A1]">
+                    <CheckCircle2 className="h-4 w-4 text-[#2196F3]" />
                     <span>{t.share.shownLabel}</span>
                   </div>
-                  <p className="mt-1 text-base font-extrabold text-[#1E293B]">
+                  <p className="mt-1 text-base font-extrabold text-[#0F172A]">
                     {lang === "hi" ? proofRow.claimLabelHi : proofRow.claimLabelEn}
                   </p>
                 </div>
@@ -84,7 +84,7 @@ export default function ShareProofPage() {
               <div className="mt-5">
                 <Link
                   href="/clinic"
-                  className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#312E81] px-5 py-3 text-base font-extrabold text-white transition hover:bg-indigo-950"
+                  className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0D47A1] px-5 py-3 text-base font-extrabold text-white transition hover:bg-[#1565C0]"
                 >
                   <Stethoscope className="h-5 w-5" />
                   <span>

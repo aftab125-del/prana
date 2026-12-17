@@ -48,15 +48,15 @@ export function RoleNav() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#FAF8F5]/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-[#90CAF9]/60 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <PranaLogo size={38} />
           <div>
-            <div className="text-lg font-extrabold leading-tight text-[#14532D]">
+            <div className="text-lg font-extrabold leading-tight text-[#0D47A1]">
               {t.appName}
             </div>
-            <div className="text-xs font-medium text-[#64748B]">{t.appTagline}</div>
+            <div className="text-xs font-medium text-[#475569]">{t.appTagline}</div>
           </div>
         </Link>
 
@@ -70,8 +70,8 @@ export function RoleNav() {
                 href={item.href}
                 className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
                   item.active
-                    ? "bg-[#14532D] text-white shadow-xs"
-                    : "border border-slate-200 bg-white text-[#1E293B] hover:bg-slate-50"
+                    ? "bg-[#0D47A1] text-white shadow-xs"
+                    : "border border-[#90CAF9]/70 bg-[#E3F2FD]/45 text-[#0D47A1] hover:bg-[#E3F2FD]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -85,11 +85,11 @@ export function RoleNav() {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
               online
-                ? "bg-emerald-100 text-[#14532D]"
+                ? "bg-[#E3F2FD] text-[#0D47A1] border border-[#90CAF9]"
                 : "bg-amber-100 text-amber-900"
             }`}
           >
-            {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+            {online ? <Wifi className="h-3.5 w-3.5 text-[#2196F3]" /> : <WifiOff className="h-3.5 w-3.5" />}
             <span className="hidden sm:inline">
               {online ? t.common.online : t.common.offline}
             </span>
@@ -108,8 +108,8 @@ export function RoleNav() {
               href={item.href}
               className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
                 item.active
-                  ? "bg-[#14532D] text-white shadow-xs"
-                  : "border border-slate-200 bg-white text-[#1E293B] hover:bg-slate-50"
+                  ? "bg-[#0D47A1] text-white shadow-xs"
+                  : "border border-[#90CAF9]/70 bg-[#E3F2FD]/45 text-[#0D47A1] hover:bg-[#E3F2FD]"
               }`}
             >
               <Icon className="h-4 w-4" />

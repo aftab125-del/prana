@@ -38,8 +38,8 @@ export function PinPad({
               key={idx}
               className={`h-5 w-5 rounded-full border-2 transition ${
                 filled
-                  ? "border-[#14532D] bg-[#14532D] scale-110"
-                  : "border-slate-300 bg-white"
+                  ? "scale-110 border-[#0D47A1] bg-[#2196F3]"
+                  : "border-[#90CAF9] bg-[#E3F2FD]/50"
               }`}
             />
           );
@@ -54,7 +54,7 @@ export function PinPad({
             type="button"
             disabled={disabled}
             onClick={() => handleDigit(d)}
-            className="flex h-16 w-full items-center justify-center rounded-2xl border-2 border-slate-200 bg-white text-2xl font-bold text-[#1E293B] shadow-xs transition hover:border-[#14532D]/40 active:scale-95 disabled:opacity-50"
+            className="flex h-16 w-full items-center justify-center rounded-2xl border-2 border-[#90CAF9]/70 bg-white text-2xl font-bold text-[#0D47A1] shadow-xs transition hover:border-[#2196F3] hover:bg-[#E3F2FD]/50 active:scale-95 disabled:opacity-50"
           >
             {d}
           </button>
@@ -66,7 +66,7 @@ export function PinPad({
           type="button"
           disabled={disabled}
           onClick={() => handleDigit("0")}
-          className="flex h-16 w-full items-center justify-center rounded-2xl border-2 border-slate-200 bg-white text-2xl font-bold text-[#1E293B] shadow-xs transition hover:border-[#14532D]/40 active:scale-95 disabled:opacity-50"
+          className="flex h-16 w-full items-center justify-center rounded-2xl border-2 border-[#90CAF9]/70 bg-white text-2xl font-bold text-[#0D47A1] shadow-xs transition hover:border-[#2196F3] hover:bg-[#E3F2FD]/50 active:scale-95 disabled:opacity-50"
         >
           0
         </button>
@@ -76,7 +76,7 @@ export function PinPad({
           disabled={disabled}
           onClick={handleBackspace}
           aria-label="Backspace"
-          className="flex h-16 w-full items-center justify-center rounded-2xl border-2 border-slate-200 bg-slate-50 text-[#1E293B] shadow-xs transition hover:bg-slate-100 active:scale-95 disabled:opacity-50"
+          className="flex h-16 w-full items-center justify-center rounded-2xl border-2 border-[#90CAF9]/70 bg-[#E3F2FD]/60 text-[#0D47A1] shadow-xs transition hover:bg-[#E3F2FD] active:scale-95 disabled:opacity-50"
         >
           <Delete className="h-6 w-6" />
         </button>
